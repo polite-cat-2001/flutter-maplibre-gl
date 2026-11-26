@@ -298,7 +298,7 @@ abstract class MapLibrePlatform {
   Future<void> removeCustomLayer(String id);
 
   /// Sends opaque [data] to the custom layer [id] on its next frame.
-  Future<void> setCustomLayerData(String id, Map<String, Object> data);
+  Future<void> setCustomLayerData(String id, Map<String, dynamic> data);
 
   /// Moves the layer with [layerId] to a new position in the layer stack.
   ///

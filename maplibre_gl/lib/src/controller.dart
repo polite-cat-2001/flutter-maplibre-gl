@@ -2380,7 +2380,7 @@ class MapLibreMapController extends ChangeNotifier {
   }
 
   /// Sends opaque [data] to the custom layer [id] on its next frame.
-  Future<void> setCustomLayerData(String id, Map<String, Object> data) {
+  Future<void> setCustomLayerData(String id, Map<String, dynamic> data) {
     return _maplibrePlatform.setCustomLayerData(id, data);
   }
 

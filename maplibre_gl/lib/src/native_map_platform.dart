@@ -978,8 +978,8 @@ class _MapLibreNativePlatform extends MapLibrePlatform
   }
 
   @override
-  Future<void> setCustomLayerData(String id, Map<String, Object> data) async {
-    await _api.customLayerSetData(id, data);
+  Future<void> setCustomLayerData(String id, Map<String, dynamic> data) async {
+    await _api.customLayerSetData(id, Map<String, Object>.from(data));
   }
 
   @override

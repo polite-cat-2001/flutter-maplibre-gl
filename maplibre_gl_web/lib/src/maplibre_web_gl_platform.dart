@@ -2211,7 +2211,7 @@ class MapLibreMapController extends MapLibrePlatform
   }
 
   @override
-  Future<void> setCustomLayerData(String id, Map<String, Object> data) async {
+  Future<void> setCustomLayerData(String id, Map<String, dynamic> data) async {
     throw UnsupportedError('Custom layers are supported on Android only.');
   }
 
