@@ -619,6 +619,42 @@ final class MapHostApi: MapLibreMapHostApi {
         run(voidResult(completion)) { $0.styleRemoveLayer(layerId: layerId, result: $1) }
     }
 
+    func customLayerAdd(
+        id: String,
+        renderingMode: String,
+        belowLayerId: String?,
+        completion: @escaping (Result<Void, Error>) -> Void
+    ) {
+        completion(.failure(PigeonError(
+            code: "UNSUPPORTED",
+            message: "Custom layers are supported on Android only.",
+            details: nil
+        )))
+    }
+
+    func customLayerRemove(
+        id: String,
+        completion: @escaping (Result<Void, Error>) -> Void
+    ) {
+        completion(.failure(PigeonError(
+            code: "UNSUPPORTED",
+            message: "Custom layers are supported on Android only.",
+            details: nil
+        )))
+    }
+
+    func customLayerSetData(
+        id: String,
+        data: [String: Any],
+        completion: @escaping (Result<Void, Error>) -> Void
+    ) {
+        completion(.failure(PigeonError(
+            code: "UNSUPPORTED",
+            message: "Custom layers are supported on Android only.",
+            details: nil
+        )))
+    }
+
     func styleMoveLayer(
         layerId: String,
         belowLayerId: String?,

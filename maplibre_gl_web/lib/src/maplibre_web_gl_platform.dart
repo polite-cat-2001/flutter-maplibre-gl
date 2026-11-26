@@ -2197,6 +2197,25 @@ class MapLibreMapController extends MapLibrePlatform
   }
 
   @override
+  Future<void> addCustomLayer(
+    String id,
+    String renderingMode,
+    String? belowLayerId,
+  ) async {
+    throw UnsupportedError('Custom layers are supported on Android only.');
+  }
+
+  @override
+  Future<void> removeCustomLayer(String id) async {
+    throw UnsupportedError('Custom layers are supported on Android only.');
+  }
+
+  @override
+  Future<void> setCustomLayerData(String id, Map<String, Object> data) async {
+    throw UnsupportedError('Custom layers are supported on Android only.');
+  }
+
+  @override
   Future<void> removeLayer(String imageLayerId) async {
     _ensureStyleReady();
     _ensureLayerExists(imageLayerId);

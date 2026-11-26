@@ -2925,6 +2925,18 @@ interface MapLibreMapHostApi {
   /** Removes the layer [layerId] from the style. */
   fun styleRemoveLayer(layerId: String, callback: (Result<Unit>) -> Unit)
   /**
+   * Adds a custom layer [id] rendered by the app-supplied host provider.
+   *
+   * [renderingMode] is `2d` or `3d`; [belowLayerId] inserts the layer below
+   * another style layer, or on top when it is null. Android only: iOS fails
+   * with UNSUPPORTED.
+   */
+  fun customLayerAdd(id: String, renderingMode: String, belowLayerId: String?, callback: (Result<Unit>) -> Unit)
+  /** Removes the custom layer [id]. */
+  fun customLayerRemove(id: String, callback: (Result<Unit>) -> Unit)
+  /** Sends opaque [data] to the custom layer [id] on its next frame. */
+  fun customLayerSetData(id: String, data: Map<String, Any>, callback: (Result<Unit>) -> Unit)
+  /**
    * Moves the layer [layerId] below the layer [belowLayerId], or on top of
    * the others when it is null.
    */
@@ -3928,6 +3940,66 @@ interface MapLibreMapHostApi {
             val args = message as List<Any?>
             val layerIdArg = args[0] as String
             api.styleRemoveLayer(layerIdArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(MessagesPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerAdd$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val renderingModeArg = args[1] as String
+            val belowLayerIdArg = args[2] as String?
+            api.customLayerAdd(idArg, renderingModeArg, belowLayerIdArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(MessagesPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerRemove$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            api.customLayerRemove(idArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(MessagesPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerSetData$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val dataArg = args[1] as Map<String, Any>
+            api.customLayerSetData(idArg, dataArg) { result: Result<Unit> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))

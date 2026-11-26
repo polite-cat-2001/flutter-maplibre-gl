@@ -953,6 +953,22 @@ abstract class MapLibreMapHostApi {
   @asyncCallback
   void styleRemoveLayer(String layerId);
 
+  /// Adds a custom layer [id] rendered by the app-supplied host provider.
+  ///
+  /// [renderingMode] is `2d` or `3d`; [belowLayerId] inserts the layer below
+  /// another style layer, or on top when it is null. Android only: iOS fails
+  /// with UNSUPPORTED.
+  @asyncCallback
+  void customLayerAdd(String id, String renderingMode, String? belowLayerId);
+
+  /// Removes the custom layer [id].
+  @asyncCallback
+  void customLayerRemove(String id);
+
+  /// Sends opaque [data] to the custom layer [id] on its next frame.
+  @asyncCallback
+  void customLayerSetData(String id, Map<String, Object> data);
+
   /// Moves the layer [layerId] below the layer [belowLayerId], or on top of
   /// the others when it is null.
   @asyncCallback

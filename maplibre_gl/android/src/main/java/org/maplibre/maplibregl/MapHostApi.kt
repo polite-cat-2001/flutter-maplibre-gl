@@ -283,6 +283,22 @@ internal class MapHostApi(private val map: MapCalls) : MapLibreMapHostApi {
     override fun styleRemoveLayer(layerId: String, callback: (Result<Unit>) -> Unit) =
         unit(callback) { map.styleRemoveLayer(layerId, it) }
 
+    override fun customLayerAdd(
+        id: String,
+        renderingMode: String,
+        belowLayerId: String?,
+        callback: (Result<Unit>) -> Unit,
+    ) = unit(callback) { map.customLayerAdd(id, renderingMode, belowLayerId, it) }
+
+    override fun customLayerRemove(id: String, callback: (Result<Unit>) -> Unit) =
+        unit(callback) { map.customLayerRemove(id, it) }
+
+    override fun customLayerSetData(
+        id: String,
+        data: Map<String, Any>,
+        callback: (Result<Unit>) -> Unit,
+    ) = unit(callback) { map.customLayerSetData(id, data, it) }
+
     override fun styleMoveLayer(
         layerId: String,
         belowLayerId: String?,

@@ -341,6 +341,17 @@ public interface MapCalls {
 
   void styleRemoveLayer(String layerId, MethodChannel.Result result);
 
+  void customLayerAdd(
+      String id,
+      String renderingMode,
+      @Nullable String belowLayerId,
+      MethodChannel.Result result);
+
+  void customLayerRemove(String id, MethodChannel.Result result);
+
+  void customLayerSetData(
+      String id, Map<String, Object> data, MethodChannel.Result result);
+
   void styleMoveLayer(String layerId, @Nullable String belowLayerId, MethodChannel.Result result);
 
   void styleSetFilter(String layerId, @Nullable String filter, MethodChannel.Result result);

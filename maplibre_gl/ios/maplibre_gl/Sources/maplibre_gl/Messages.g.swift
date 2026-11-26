@@ -2641,6 +2641,16 @@ protocol MapLibreMapHostApi {
   func styleAddLayerBelow(imageLayerId: String, imageSourceId: String, belowLayerId: String, minzoom: Double?, maxzoom: Double?, completion: @escaping (Result<Void, Error>) -> Void)
   /// Removes the layer [layerId] from the style.
   func styleRemoveLayer(layerId: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Adds a custom layer [id] rendered by the app-supplied host provider.
+  ///
+  /// [renderingMode] is `2d` or `3d`; [belowLayerId] inserts the layer below
+  /// another style layer, or on top when it is null. Android only: iOS fails
+  /// with UNSUPPORTED.
+  func customLayerAdd(id: String, renderingMode: String, belowLayerId: String?, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Removes the custom layer [id].
+  func customLayerRemove(id: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// Sends opaque [data] to the custom layer [id] on its next frame.
+  func customLayerSetData(id: String, data: [String: Any], completion: @escaping (Result<Void, Error>) -> Void)
   /// Moves the layer [layerId] below the layer [belowLayerId], or on top of
   /// the others when it is null.
   func styleMoveLayer(layerId: String, belowLayerId: String?, completion: @escaping (Result<Void, Error>) -> Void)
@@ -3585,6 +3595,67 @@ class MapLibreMapHostApiSetup {
       }
     } else {
       styleRemoveLayerChannel.setMessageHandler(nil)
+    }
+    /// Adds a custom layer [id] rendered by the app-supplied host provider.
+    ///
+    /// [renderingMode] is `2d` or `3d`; [belowLayerId] inserts the layer below
+    /// another style layer, or on top when it is null. Android only: iOS fails
+    /// with UNSUPPORTED.
+    let customLayerAddChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerAdd\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      customLayerAddChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let renderingModeArg = args[1] as! String
+        let belowLayerIdArg: String? = nilOrValue(args[2])
+        api.customLayerAdd(id: idArg, renderingMode: renderingModeArg, belowLayerId: belowLayerIdArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      customLayerAddChannel.setMessageHandler(nil)
+    }
+    /// Removes the custom layer [id].
+    let customLayerRemoveChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerRemove\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      customLayerRemoveChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        api.customLayerRemove(id: idArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      customLayerRemoveChannel.setMessageHandler(nil)
+    }
+    /// Sends opaque [data] to the custom layer [id] on its next frame.
+    let customLayerSetDataChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.maplibre_gl.MapLibreMapHostApi.customLayerSetData\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      customLayerSetDataChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        let dataArg = args[1] as! [String: Any]
+        api.customLayerSetData(id: idArg, data: dataArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      customLayerSetDataChannel.setMessageHandler(nil)
     }
     /// Moves the layer [layerId] below the layer [belowLayerId], or on top of
     /// the others when it is null.

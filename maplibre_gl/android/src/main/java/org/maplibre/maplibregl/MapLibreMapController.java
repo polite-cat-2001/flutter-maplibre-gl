@@ -75,6 +75,7 @@ import org.maplibre.android.maps.UiSettings;
 import org.maplibre.android.offline.OfflineManager;
 import org.maplibre.android.style.expressions.Expression;
 import org.maplibre.android.style.layers.CircleLayer;
+import org.maplibre.android.style.layers.CustomLayer;
 import org.maplibre.android.style.layers.TransitionOptions;
 import org.maplibre.android.style.layers.BackgroundLayer;
 import org.maplibre.android.style.layers.ColorReliefLayer;
@@ -305,6 +306,7 @@ final class MapLibreMapController
   // it into a FeatureCollectionText, so plain data updates never pay a parse
   // on the platform thread.
   private Map<String, Object> addedFeaturesByLayer;
+  private final Map<String, Long> customLayerPtrs = new HashMap<>();
 
   private LatLngBounds bounds = null;
   Style.OnStyleLoaded onStyleLoadedCallback =
@@ -548,6 +550,7 @@ final class MapLibreMapController
     addedFeaturesByLayer.clear();
     imageSourceCoordinates.clear();
     layerFilters.clear();
+    customLayerPtrs.clear();
 
     mapViewContainer.removeAllViews();
     mapView = new MapView(mapContext, mapLibreMapOptions);
@@ -683,6 +686,7 @@ final class MapLibreMapController
     addedFeaturesByLayer.clear();
     imageSourceCoordinates.clear();
     layerFilters.clear();
+    customLayerPtrs.clear();
 
     // Check if json, url, absolute path or asset path:
     if (styleString == null || styleString.isEmpty()) {
@@ -3885,6 +3889,88 @@ final class MapLibreMapController
     interactiveFeatureLayerIds.remove(layerId);
     layerFilters.remove(layerId);
 
+    result.success(null);
+  }
+
+  @Override
+  public void customLayerAdd(
+      String id,
+      String renderingMode,
+      @Nullable String belowLayerId,
+      MethodChannel.Result result) {
+    if (style == null || !style.isFullyLoaded()) {
+      replyStyleNotReady(result);
+      return;
+    }
+
+    CustomLayerHostProvider provider = MapLibreCustomLayers.getHostProvider();
+    if (provider == null) {
+      Log.w(TAG, "No CustomLayerHostProvider registered; skipping custom layer '" + id + "'");
+      result.success(null);
+      return;
+    }
+
+    long hostPtr = 0L;
+    try {
+      Map<String, Object> args = new HashMap<>();
+      args.put("id", id);
+      args.put("renderingMode", renderingMode);
+      args.put("belowLayerId", belowLayerId);
+      hostPtr = provider.createHost(id, args);
+      if (hostPtr == 0L) {
+        Log.w(TAG, "Provider returned no host for custom layer '" + id + "'");
+        result.success(null);
+        return;
+      }
+
+      CustomLayer customLayer = new CustomLayer(id, hostPtr);
+      if (belowLayerId != null && style.getLayer(belowLayerId) != null) {
+        style.addLayerBelow(customLayer, belowLayerId);
+      } else {
+        style.addLayer(customLayer);
+      }
+      customLayerPtrs.put(id, hostPtr);
+      result.success(null);
+    } catch (Throwable error) {
+      // The engine did not take ownership if the add failed; free the host.
+      if (hostPtr != 0L) {
+        try {
+          provider.destroyHost(id, hostPtr);
+        } catch (Throwable ignored) {
+          // Nothing else to do: the host was never attached to the map.
+        }
+      }
+      Log.e(TAG, "Failed to add custom layer: " + error.getMessage());
+      result.error("CUSTOM_LAYER_ERROR", "Failed to add custom layer: " + error.getMessage(), null);
+    }
+  }
+
+  @Override
+  public void customLayerRemove(String id, MethodChannel.Result result) {
+    if (style == null || !style.isFullyLoaded()) {
+      replyStyleNotReady(result);
+      return;
+    }
+    if (style.getLayer(id) == null) {
+      replyLayerNotFound(result, id);
+      return;
+    }
+
+    // Drop the pointer first so in-flight setData cannot touch it. The engine
+    // owns the host and frees it on removeLayer.
+    customLayerPtrs.remove(id);
+    style.removeLayer(id);
+    result.success(null);
+  }
+
+  @Override
+  public void customLayerSetData(
+      String id, Map<String, Object> data, MethodChannel.Result result) {
+    CustomLayerHostProvider provider = MapLibreCustomLayers.getHostProvider();
+    Long hostPtr = customLayerPtrs.get(id);
+    if (provider != null && hostPtr != null && data != null) {
+      provider.updateData(id, hostPtr, data);
+    }
     result.success(null);
   }
 

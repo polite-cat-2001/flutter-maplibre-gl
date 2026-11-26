@@ -2362,6 +2362,28 @@ class MapLibreMapController extends ChangeNotifier {
     return _maplibrePlatform.removeLayer(layerId);
   }
 
+  /// Adds a custom layer [id] rendered by the app-supplied native host.
+  ///
+  /// Android only. [renderingMode] is `2d` or `3d`; [belowLayerId] inserts
+  /// the layer below another style layer, or on top when it is null.
+  Future<void> addCustomLayer({
+    required String id,
+    String renderingMode = '3d',
+    String? belowLayerId,
+  }) {
+    return _maplibrePlatform.addCustomLayer(id, renderingMode, belowLayerId);
+  }
+
+  /// Removes the custom layer [id].
+  Future<void> removeCustomLayer(String id) {
+    return _maplibrePlatform.removeCustomLayer(id);
+  }
+
+  /// Sends opaque [data] to the custom layer [id] on its next frame.
+  Future<void> setCustomLayerData(String id, Map<String, Object> data) {
+    return _maplibrePlatform.setCustomLayerData(id, data);
+  }
+
   /// Moves the layer with [layerId] to a new position in the layer stack.
   ///
   /// When viewing the map, the layer will appear beneath [belowLayerId].

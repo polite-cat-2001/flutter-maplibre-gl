@@ -964,6 +964,25 @@ class _MapLibreNativePlatform extends MapLibrePlatform
   }
 
   @override
+  Future<void> addCustomLayer(
+    String id,
+    String renderingMode,
+    String? belowLayerId,
+  ) async {
+    await _api.customLayerAdd(id, renderingMode, belowLayerId);
+  }
+
+  @override
+  Future<void> removeCustomLayer(String id) async {
+    await _api.customLayerRemove(id);
+  }
+
+  @override
+  Future<void> setCustomLayerData(String id, Map<String, Object> data) async {
+    await _api.customLayerSetData(id, data);
+  }
+
+  @override
   Future<void> moveLayer(String layerId, {String? belowLayerId}) async {
     await _inOrder(
       [_layerKey(layerId), if (belowLayerId != null) _layerKey(belowLayerId)],
